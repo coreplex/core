@@ -2,15 +2,12 @@
 
 namespace Coreplex\Core\Tests;
 
+use Illuminate\Session\Store;
+use Symfony\Component\HttpFoundation\Session\Storage\Handler\NullSessionHandler;
+
 class IlluminateSessionTest extends BaseTest
 {
-    public function setUp()
-    {
-        // Fixes issues with session_start and phpunit
-        @session_start();
-    }
-
-    public function testSessionHasValue()
+    public function testSessionHasValue(): void
     {
         $session = $this->illuminateSession();
         $session->put('foo', 'bar');
@@ -18,7 +15,7 @@ class IlluminateSessionTest extends BaseTest
         $this->assertEquals(true, $session->has('foo'));
     }
 
-    public function testValueCanBeRetrievedFromSession()
+    public function testValueCanBeRetrievedFromSession(): void
     {
         $session = $this->illuminateSession();
         $session->put('foo', 'bar');
@@ -26,7 +23,7 @@ class IlluminateSessionTest extends BaseTest
         $this->assertEquals('bar', $session->get('foo'));
     }
 
-    public function testValueCanBeStoredInSession()
+    public function testValueCanBeStoredInSession(): void
     {
         $session = $this->illuminateSession();
         $session->put('foo', 'bar');
@@ -34,7 +31,7 @@ class IlluminateSessionTest extends BaseTest
         $this->assertEquals(true, $session->has('foo'));
     }
 
-    public function testValueCanBeRemovedFromSession()
+    public function testValueCanBeRemovedFromSession(): void
     {
         $session = $this->illuminateSession();
         $session->put('foo', 'bar');
@@ -43,11 +40,16 @@ class IlluminateSessionTest extends BaseTest
         $this->assertEquals(false, $session->has('foo'));
     }
 
-    public function testValueCanBeFlashedToSession()
+    public function testValueCanBeFlashedToSession(): void
     {
-        $session = $this->illuminateSession();
+        $store = new Store($this->config()['session']['key'], new NullSessionHandler);
+        $session = $this->illuminateSession($store);
         $session->flash('foo', 'bar');
 
-        $this->assertEquals(true, $session->has('flash'));
+        $store->ageFlashData();
+        $this->assertSame('bar', $session->get('foo'));
+
+        $store->ageFlashData();
+        $this->assertFalse($session->has('foo'));
     }
 }

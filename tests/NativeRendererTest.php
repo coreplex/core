@@ -4,37 +4,37 @@ namespace Coreplex\Core\Tests;
 
 class NativeRendererTest extends BaseTest
 {
-    public function testRendererLoadsView()
+    public function testRendererLoadsView(): void
     {
         $renderer = $this->renderer();
-        $view = $renderer->make(__DIR__ . '/test-view.php', ['foo' => 'bar']);
+        $view = $renderer->make(__DIR__.'/test-view.php', ['foo' => 'bar']);
 
-        $this->assertInternalType('string', $view);
-        $this->assertContains('hello world', $view);
+        $this->assertIsString($view);
+        $this->assertStringContainsString('hello world', $view);
     }
 
-    public function testDynamicDataCanBePassedToViews()
+    public function testDynamicDataCanBePassedToViews(): void
     {
         $renderer = $this->renderer();
-        $view = $renderer->make(__DIR__ . '/test-view.php', ['foo' => 'bar']);
+        $view = $renderer->make(__DIR__.'/test-view.php', ['foo' => 'bar']);
 
-        $this->assertContains('bar', $view);
+        $this->assertStringContainsString('bar', $view);
     }
 
-    public function testViewsCanBeRenderedWithoutDynamicData()
+    public function testViewsCanBeRenderedWithoutDynamicData(): void
     {
         $renderer = $this->renderer();
-        $view = $renderer->make(__DIR__ . '/test-view.php');
+        $view = $renderer->make(__DIR__.'/test-view.php');
 
-        $this->assertInternalType('string', $view);
-        $this->assertContains('hello world', $view);
+        $this->assertIsString($view);
+        $this->assertStringContainsString('hello world', $view);
     }
 
-    public function testExceptionThrownIfViewDoesNotExist()
+    public function testExceptionThrownIfViewDoesNotExist(): void
     {
-        $this->setExpectedException('Coreplex\\Core\\Exceptions\\ViewNotFoundException');
+        $this->expectException('Coreplex\\Core\\Exceptions\\ViewNotFoundException');
 
         $renderer = $this->renderer();
-        $renderer->make(__DIR__ . '/foo-bar.php');
+        $renderer->make(__DIR__.'/foo-bar.php');
     }
 }

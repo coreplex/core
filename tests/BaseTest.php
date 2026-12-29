@@ -3,6 +3,7 @@
 namespace Coreplex\Core\Tests;
 
 use Coreplex\Core\Renderer\Illuminate as IlluminateRenderer;
+use Coreplex\Core\Session\Illuminate as IlluminateSession;
 use Coreplex\Core\Session\Native;
 use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
@@ -12,25 +13,35 @@ use Illuminate\View\Engines\EngineResolver;
 use Illuminate\View\Engines\PhpEngine;
 use Illuminate\View\Factory;
 use Illuminate\View\FileViewFinder;
-use PHPUnit_Framework_TestCase;
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Session\Storage\Handler\NullSessionHandler;
 
-class BaseTest extends PHPUnit_Framework_TestCase
+abstract class BaseTest extends TestCase
 {
+    private array $config;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $_SESSION = [];
+    }
+
     /**
      * @return \Coreplex\Core\Renderer\Native
      */
     protected function renderer()
     {
-        return new \Coreplex\Core\Renderer\Native();
+        return new \Coreplex\Core\Renderer\Native;
     }
 
     protected function illuminateRenderer()
     {
-        $app = new Container();
+        $app = new Container;
 
         $resolver = new EngineResolver;
-        $resolver->register('php', function () { return new PhpEngine; });
+        $resolver->register('php', function () {
+            return new PhpEngine(new Filesystem);
+        });
 
         $finder = new FileViewFinder(new Filesystem, [realpath(__DIR__)]);
 
@@ -57,14 +68,12 @@ class BaseTest extends PHPUnit_Framework_TestCase
         return new Native($this->config()['session']);
     }
 
-    /**
-     * Get a illuminate session instance.
-     *
-     * @return Store
-     */
-    protected function illuminateSession()
+    protected function illuminateSession(?Store $store = null): IlluminateSession
     {
-        return new Store($this->config()['session']['key'], new NullSessionHandler());
+        $config = $this->config()['session'];
+        $store ??= new Store($config['key'], new NullSessionHandler);
+
+        return new IlluminateSession($config, $store);
     }
 
     /**
@@ -74,15 +83,10 @@ class BaseTest extends PHPUnit_Framework_TestCase
      */
     protected function config()
     {
-        if ( ! isset($this->config)) {
-            $this->config = require __DIR__ . '/../config/coreplex.php';
+        if (! isset($this->config)) {
+            $this->config = require __DIR__.'/../config/coreplex.php';
         }
 
         return $this->config;
-    }
-
-    public function testCommon()
-    {
-        //
     }
 }

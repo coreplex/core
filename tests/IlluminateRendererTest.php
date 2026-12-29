@@ -4,35 +4,35 @@ namespace Coreplex\Core\Tests;
 
 class IlluminateRendererTest extends BaseTest
 {
-    public function testRendererLoadsView()
+    public function testRendererLoadsView(): void
     {
         $renderer = $this->illuminateRenderer();
         $view = $renderer->make('test-view', ['foo' => 'bar']);
 
-        $this->assertInternalType('string', $view);
-        $this->assertContains('hello world', $view);
+        $this->assertIsString($view);
+        $this->assertStringContainsString('hello world', $view);
     }
 
-    public function testDynamicDataCanBePassedToViews()
+    public function testDynamicDataCanBePassedToViews(): void
     {
         $renderer = $this->illuminateRenderer();
         $view = $renderer->make('test-view', ['foo' => 'bar']);
 
-        $this->assertContains('bar', $view);
+        $this->assertStringContainsString('bar', $view);
     }
 
-    public function testViewsCanBeRenderedWithoutDynamicData()
+    public function testViewsCanBeRenderedWithoutDynamicData(): void
     {
         $renderer = $this->illuminateRenderer();
         $view = $renderer->make('.test-view');
 
-        $this->assertInternalType('string', $view);
-        $this->assertContains('hello world', $view);
+        $this->assertIsString($view);
+        $this->assertStringContainsString('hello world', $view);
     }
 
-    public function testExceptionThrownIfViewDoesNotExist()
+    public function testExceptionThrownIfViewDoesNotExist(): void
     {
-        $this->setExpectedException('Coreplex\\Core\\Exceptions\\ViewNotFoundException');
+        $this->expectException('Coreplex\\Core\\Exceptions\\ViewNotFoundException');
 
         $renderer = $this->illuminateRenderer();
         $renderer->make('foo-bar');
